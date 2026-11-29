@@ -266,8 +266,9 @@ def disc_python(root, d, C, files):
         tdir = Path(tests[0]).parent.as_posix()
         tdir = tdir[len(d) + 1:] if d not in (".", "") and tdir.startswith(d + "/") else tdir
         C.add("test", f"{py} -m unittest discover -s {tdir or '.'} -t .", d, f"{tests[0]}:1", "по стеку", "pytest не найден — unittest")
-    for tool, kind, cmd in (("ruff", "lint", f"{py} -m ruff check ."), ("flake8", "lint", f"{py} -m flake8"),
-                            ("mypy", "typecheck", f"{py} -m mypy ."), ("black", "format", f"{py} -m black --check .")):
+    # .venv создаёт сам скилл — линтер не должен его проверять, даже если .gitignore нет
+    for tool, kind, cmd in (("ruff", "lint", f"{py} -m ruff check . --extend-exclude .venv"), ("flake8", "lint", f"{py} -m flake8 --extend-exclude .venv"),
+                            ("mypy", "typecheck", f"{py} -m mypy . --exclude .venv"), ("black", "format", f"{py} -m black --check . --extend-exclude .venv")):
         if re.search(rf"\b{tool}\b", alltext):
             C.add(kind, cmd, d, src, "по стеку")
 
