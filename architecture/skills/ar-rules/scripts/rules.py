@@ -749,6 +749,7 @@ def cmd_link(a):
         OrderedDict([("id", p["id"]), ("title", p["title"]), ("rule", p["rule"]), ("why", p["why"]), ("area", p.get("area")),
                      ("applies", p.get("applies", [])), ("check", check_text(p.get("check"))),
                      ("question", (p.get("check") or {}).get("question", "")),
+                     ("check_spec", {k: v for k, v in (p.get("check") or {}).items() if k != "question"}),
                      ("exceptions", [x for x in p.get("exceptions", []) if x["system"] in ss]),
                      ("violations_here", viol.get(p["id"], []))]) for p in mine])])
     (ctx / "principles.json").write_text(json.dumps(js, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

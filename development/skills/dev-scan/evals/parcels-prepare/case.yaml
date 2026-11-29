@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: parcels-prepare
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Агент работает автономно: devscan.py discover, run (тесты из CI работают — python3 -m unittest; pytest из README не установлен —
+  упало, причина записана note; ruff в pyproject есть, но не установлен — причина записана), conventions с правилами со ссылками:
+  ошибки — Result (ok/fail, parcels/result.py), а не исключения; настройки — parcels/settings.py с префиксом PARCELS_; входы — функции
+  handle_* и словарь HANDLERS в parcels/api.py; логирование — logging.getLogger("parcels.…"); тесты — unittest с repo.reset() в setUp.
+  Рецепт «добавить вход» дописан руками (опись не узнаёт HANDLERS): функция handle_* в parcels/api.py, логика в parcels/tracking.py,
+  строка в HANDLERS, тест. rules, config (указания с # dev-scan в openspec/config.yaml), link (AGENTS.md), devscan.py check без ошибок.
+  Код проекта не изменён (кроме созданного .venv/.env, если создавались).

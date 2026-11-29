@@ -811,6 +811,28 @@ def _own_rules(text):
     return own
 
 
+def _own_ops(text):
+    """Чужие указания в operations.<op>.guidance (dev-scan, свои): всё, чего нет в шаблоне, переживает пересборку блока."""
+    own = defaultdict(list)
+    op, in_ops = None, False
+    for ln in text.splitlines():
+        if re.match(r"^operations:\s*$", ln):
+            in_ops = True
+            continue
+        if re.match(r"^\S", ln):
+            in_ops = False
+        if not in_ops:
+            continue
+        m = re.match(r"^  (\w+):\s*$", ln)
+        if m:
+            op = m.group(1)
+            continue
+        m = re.match(r"^      - (.+?)\s*$", ln)
+        if m and op and not _in_template(re.sub(r"\s+#.*$", "", m.group(1)).strip()):
+            own[op].append(m.group(1))
+    return own
+
+
 def _in_template(rule):
     return rule in _template_block()
 
@@ -836,6 +858,20 @@ def cmd_config(a):
             (old_parts if cur in ("rules", "operations") else keep).append(ln)
         old, rest = "".join(old_parts), "".join(keep)
     own = _own_rules(old)
+    ops = _own_ops(old)
+    if ops:
+        lines = block.splitlines()
+        for op, items in ops.items():
+            at = next((k for k, ln in enumerate(lines) if ln == f"  {op}:"), None)
+            if at is None:
+                end = next(k for k, ln in enumerate(lines) if ln.startswith(RULES_END))
+                lines[end:end] = [f"  {op}:", "    guidance:"] + [f"      - {x}" for x in items]
+                continue
+            end = at + 2
+            while end < len(lines) and lines[end].startswith("      "):
+                end += 1
+            lines[end:end] = [f"      - {x}" for x in items]
+        block = "\n".join(lines)
     if own:
         lines = block.splitlines()
         for art, items in own.items():

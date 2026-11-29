@@ -1,0 +1,304 @@
+{
+  "kicker": "Разработка · dev-scan",
+  "title": "dev-scan: проект, который агент соберёт, проверит и допишет «как у нас»",
+  "tagline": "Скилл готовит существующий репозиторий к разработке агентами: проверенные команды сборки и тестов, соглашения кода по факту со ссылками на образцы, рецепты типовых доработок, правила безопасности и чистого кода. Слой подключается к стандартному openspec-apply-change и роли dev в ai-factory, а devcheck.py проверяет каждую задачу фактами, а не словами.",
+  "gives_intro": "openspec-apply-change идёт по tasks.md, но про проект не знает ничего: команды ищет сам, пишет по-своему и объявляет «готово» на глаз. dev-scan даёт ему знания и проверку.",
+  "gives": [
+    {
+      "title": "Проверенные команды",
+      "text": "`commands.md`: установка, сборка, линтер, тесты из CI, манифестов, Makefile и README — запущены: «✓ работает» или «✗ упала» с концом вывода и причиной."
+    },
+    {
+      "title": "Соглашения по факту",
+      "text": "`conventions.md`: папки и слои, имена, ошибки, логирование, настройки, проверка входа, доступ, данные, тесты — сколько мест и где, правило одной строкой со ссылкой на образец."
+    },
+    {
+      "title": "Рецепты",
+      "text": "`recipes.md`: «добавить вход, поле, подписчика, вызов наружу, тест» — образец в коде и шаги; для самописного фреймворка модель дописывает рецепт сама."
+    },
+    {
+      "title": "Правила",
+      "text": "`rules.md`: каталог безопасности и чистого кода для языков проекта, принципы ar-rules, правила проекта."
+    },
+    {
+      "title": "Подключение к apply",
+      "text": "Указания в `openspec/config.yaml` (с пометкой `# dev-scan`, переживают пересборку sa-scan) и указатель в AGENTS.md."
+    },
+    {
+      "title": "devcheck после задачи",
+      "text": "Тесты и линтер на изменённом, файлы против мест задачи, правила по добавленным строкам, принципы ar-rules, вопросы на ревью; ✗ — задача не готова."
+    }
+  ],
+  "when": {
+    "intro": "Проект живой, его будут дорабатывать агенты — ассистент или ai-factory.",
+    "yes": [
+      "«Подготовь репозиторий для агентов / ai-factory».",
+      "«Как у нас собрать и запустить», «опиши соглашения кода».",
+      "«Чтобы агент писал как у нас», guardrails для dev-агента.",
+      "Проверить сделанную задачу перед ревью."
+    ],
+    "no": [
+      "Спека «как есть» — sa-scan.",
+      "Спланировать изменение — sa-change.",
+      "Написать код задачи — openspec-apply-change или роль dev."
+    ]
+  },
+  "inputs": [
+    {
+      "name": "Репозиторий",
+      "need": "обязательно",
+      "note": "Код, манифесты, CI, README. Git — чтобы devcheck видел изменения."
+    },
+    {
+      "name": "Разрешение запускать",
+      "need": "по умолчанию да",
+      "note": "Установка зависимостей в папку проекта, сборка, линтер, тесты; выкатка и прод — никогда."
+    },
+    {
+      "name": "Слои sa-scan, ar-rules",
+      "need": "если есть",
+      "note": "`openspec/config.yaml` и `system-context/principles.json` подхватываются сами."
+    }
+  ],
+  "flow_intro": "Скрипт находит, запускает и проверяет; модель разбирает падения и пишет правила и шаги; apply и devcheck работают по слою.",
+  "flow": [
+    {
+      "n": 1,
+      "who": "script",
+      "title": "Команды",
+      "text": "CI, манифесты, Makefile, README, по стеку.",
+      "cmd": "devscan.py discover <repo>",
+      "out": [
+        "dev-context/commands.md"
+      ]
+    },
+    {
+      "n": 2,
+      "who": "script",
+      "title": "Запуск",
+      "text": "Зависимости → сборка → типы → линтер → тесты; упала лучшая — следующая того же вида.",
+      "cmd": "devscan.py run <repo>"
+    },
+    {
+      "n": 3,
+      "who": "model",
+      "title": "Падения",
+      "text": "Окружение (.env, база, версия) — поправить и перезапустить; не выходит — причина.",
+      "cmd": "devscan.py note <repo> <id> \"…\"",
+      "out": [
+        "dev-context/pitfalls.md"
+      ]
+    },
+    {
+      "n": 4,
+      "who": [
+        "script",
+        "model"
+      ],
+      "title": "Соглашения",
+      "text": "Скрипт — свидетельства, модель — правило со ссылкой.",
+      "cmd": "devscan.py conventions <repo>",
+      "out": [
+        "dev-context/conventions.md"
+      ]
+    },
+    {
+      "n": 5,
+      "who": [
+        "script",
+        "model"
+      ],
+      "title": "Рецепты",
+      "text": "Образцы типовых доработок и шаги.",
+      "cmd": "devscan.py recipes <repo>",
+      "out": [
+        "dev-context/recipes.md"
+      ]
+    },
+    {
+      "n": 6,
+      "who": "script",
+      "title": "Правила",
+      "text": "Каталог по стеку + принципы ar-rules.",
+      "cmd": "devscan.py rules <repo>",
+      "out": [
+        "dev-context/rules.md"
+      ]
+    },
+    {
+      "n": 7,
+      "who": "script",
+      "title": "Подключение",
+      "text": "Указания для apply и указатель.",
+      "cmd": "devscan.py config <repo>; devscan.py link <repo>"
+    },
+    {
+      "n": 8,
+      "who": "script",
+      "title": "Проверка слоя",
+      "text": "Команды проверены или с причиной, правила со ссылками, подключено.",
+      "cmd": "devscan.py check <repo>"
+    },
+    {
+      "n": 9,
+      "who": [
+        "model",
+        "script"
+      ],
+      "title": "Каждая задача",
+      "text": "apply реализует, devcheck проверяет: ✗ — не готова.",
+      "cmd": "devcheck.py <repo> --change <id> --task <N.N>"
+    }
+  ],
+  "tree_intro": "Всё — в dev-context/; в openspec/config.yaml — только помеченные указания; код проекта не меняется.",
+  "tree": [
+    {
+      "path": "dev-context/commands.md",
+      "desc": "Команды по папкам с отметкой проверки, конец вывода у упавших.",
+      "by": "devscan.py",
+      "for": "агент, человек",
+      "git": "yes"
+    },
+    {
+      "path": "dev-context/conventions.md",
+      "desc": "Соглашения: свидетельства + правило со ссылкой.",
+      "by": "devscan.py + модель",
+      "for": "агент",
+      "git": "yes"
+    },
+    {
+      "path": "dev-context/recipes.md",
+      "desc": "Типовые доработки: образец и шаги.",
+      "by": "devscan.py + модель",
+      "for": "агент",
+      "git": "yes"
+    },
+    {
+      "path": "dev-context/rules.md",
+      "desc": "Правила безопасности и чистого кода, принципы ar-rules, правила проекта.",
+      "by": "devscan.py + модель",
+      "for": "агент, ревьюер",
+      "git": "yes"
+    },
+    {
+      "path": "dev-context/pitfalls.md",
+      "desc": "Что не работает и почему.",
+      "by": "devscan.py note",
+      "for": "агент",
+      "git": "yes"
+    },
+    {
+      "path": "dev-context/dev.json",
+      "desc": "Всё для скриптов.",
+      "by": "devscan.py",
+      "for": "devcheck.py",
+      "git": "yes"
+    },
+    {
+      "path": "openspec/config.yaml",
+      "desc": "Указания для apply с пометкой `# dev-scan`, строка в context.",
+      "by": "devscan.py config",
+      "for": "openspec-apply-change",
+      "git": "yes"
+    }
+  ],
+  "lifecycle_intro": "dev-scan — между планом изменения и кодом.",
+  "lifecycle": [
+    {
+      "title": "Спека «как есть»",
+      "text": "Что система делает.",
+      "skill": "sa-scan"
+    },
+    {
+      "title": "План изменения",
+      "text": "Задачи с местом в коде и «готово, когда».",
+      "skill": "sa-change"
+    },
+    {
+      "title": "Контекст разработки",
+      "text": "Команды, соглашения, рецепты, правила; devcheck.",
+      "skill": "dev-scan"
+    },
+    {
+      "title": "Принципы",
+      "text": "Правила компании для devcheck.",
+      "skill": "ar-rules"
+    }
+  ],
+  "modes": [
+    {
+      "name": "Подготовка",
+      "when": "первый раз",
+      "text": "discover → run → падения → conventions → recipes → rules → config → link → check."
+    },
+    {
+      "name": "После задачи",
+      "when": "каждая задача apply",
+      "text": "devcheck.py --change --task: ✗ — не готова, ! — объяснить в отчёте."
+    },
+    {
+      "name": "Обновление",
+      "when": "сменилась сборка или устройство кода",
+      "text": "discover и run; conventions и recipes — блоки пересоберутся, правила сохранятся."
+    }
+  ],
+  "usage": [
+    {
+      "who": "openspec-apply-change",
+      "text": "Получает указания из config.yaml: открыть GUIDE.md, писать по рецепту, после задачи — devcheck."
+    },
+    {
+      "who": "Роль dev в ai-factory",
+      "text": "Тот же слой в проекте: команды и образцы без поиска, devcheck как факт для отчёта."
+    },
+    {
+      "who": "Человек",
+      "text": "commands.md и pitfalls.md — что нужно от него (значения .env, база)."
+    }
+  ],
+  "examples_intro": "С сервиса записи на приём (Python, без фреймворка; `examples/`).",
+  "examples": [
+    {
+      "title": "devcheck: плохая реализация",
+      "note": "тесты зелёные — задача не готова",
+      "code": "  ✓ тесты: `make test` — прошли за 0.1 с\n  ! CC-01 Без отладочного вывода: app/services/visits.py:10 `print(\"booking\", slot, note)`\n  ✗ SEC-01 Секреты не в коде: app/server.py:8 `API_KEY = \"abcd1234efgh5678\"`\n  ✗ SEC-02 SQL только с параметрами: app/services/visits.py:16 `cur = db.execute(f\"insert into visits …`\n  ✗ CC-02 Ошибки не глотаются: app/services/visits.py:17 `except Exception:` + pass\nЗАДАЧА НЕ ГОТОВА: ✗ 4, ! 6"
+    },
+    {
+      "title": "Соглашение",
+      "note": "по факту, со ссылкой",
+      "code": "### Ошибки\n- свои классы ошибок: 3 мест в 1 файлах — app/errors.py:1, app/errors.py:5, app/errors.py:9\n- **Правило:** ошибка предметной области — подкласс BookingError со status (app/errors.py:1), бросается из сервиса, в HTTP-код превращает app/server.py:23"
+    }
+  ],
+  "rules": [
+    {
+      "title": "Команда в слое — проверенная.",
+      "text": "Иначе агент потратит задачу на окружение."
+    },
+    {
+      "title": "Соглашение — по факту и с образцом.",
+      "text": "Как в этом проекте, а не как в учебнике."
+    },
+    {
+      "title": "Код проекта не трогаем.",
+      "text": "Сломанное — в грабли, исправление — отдельной задачей."
+    },
+    {
+      "title": "Готовность — по факту.",
+      "text": "devcheck вместо «должно работать»."
+    }
+  ],
+  "pitfalls": [
+    {
+      "symptom": "Тестам нужна база",
+      "fix": "`run --kind infra` (локальный compose); нет Docker — `note`."
+    },
+    {
+      "symptom": "Команда из CI падает локально",
+      "fix": "Скрипт пробует следующую того же вида; причину — `note`."
+    },
+    {
+      "symptom": "Рецептов мало",
+      "fix": "Самописный фреймворк — дописать рецепт руками по образцу."
+    }
+  ]
+}
