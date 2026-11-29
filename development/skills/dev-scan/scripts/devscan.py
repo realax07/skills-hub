@@ -877,7 +877,7 @@ def cmd_config(a):
         print("· openspec/config.yaml нет — указания попадут только в AGENTS.md (devscan.py link)")
         return 0
     # путь — только если скилл лежит в репозитории (его увидят все); иначе абсолютный путь этой машины в общем конфиге не работает
-    skill = os.path.relpath(SKILL, L.repo) if str(SKILL).startswith(str(L.repo) + os.sep) else "<папка скилла dev-scan>"
+    skill = skill_path(L)
     items = [g.replace("<dev-scan>", skill) for g in GUIDANCE]
     text = cfg.read_text(encoding="utf-8")
     text = re.sub(r"^\s+- .*# dev-scan\s*$\n?", "", text, flags=re.M)   # прежние указания dev-scan
@@ -923,12 +923,18 @@ def cmd_config(a):
 LINK_START, LINK_END = "<!-- dev-scan:start -->", "<!-- dev-scan:end -->"
 
 
+def skill_path(L):
+    """путь к скиллу для общих файлов проекта: относительный, если скилл в репозитории, иначе — словами (абсолютный путь машины не годится)"""
+    return os.path.relpath(SKILL, L.repo) if str(SKILL).startswith(str(L.repo) + os.sep) else "<папка скилла dev-scan>"
+
+
 def cmd_link(a):
     L = Layer(a.repo)
     block = (f"{LINK_START}\n## Разработка: как собрать, проверить и писать код\n\n"
              "Перед задачей открой `dev-context/GUIDE.md`: проверенные команды сборки и тестов (`commands.md`), соглашения кода "
              "(`conventions.md`), образцы типовых доработок (`recipes.md`), правила безопасности и чистого кода (`rules.md`), грабли (`pitfalls.md`).\n"
-             "Задача готова, когда `devcheck.py` (скилл dev-scan) не показывает ✗; в отчёте — команда и её результат.\n"
+             f"Задача готова, когда `python3 {skill_path(L)}/scripts/devcheck.py . --change <id> --task <N.N>` не показывает ✗; "
+             "в отчёте — команда и её результат.\n"
              f"{LINK_END}")
     ag = L.repo / "AGENTS.md"
     t = ag.read_text(encoding="utf-8") if ag.is_file() else "# Инструкция для агентов\n"
