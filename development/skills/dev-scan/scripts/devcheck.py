@@ -87,10 +87,37 @@ def changes(repo, base):
     return base, added
 
 
-def task_info(repo, change, task):
+def tasks_path(repo, change):
     p = repo / "openspec" / "changes" / change / "tasks.md"
-    if not p.is_file():
-        sys.exit(f"error: нет {p.relative_to(repo)} — проверь --change")
+    if p.is_file():
+        return p
+    arch = sorted((repo / "openspec" / "changes" / "archive").glob(f"*-{change}/tasks.md"))   # изменение уже заархивировано
+    if arch:
+        return arch[-1]
+    sys.exit(f"error: нет openspec/changes/{change}/tasks.md (и в archive/) — проверь --change")
+
+
+def places(body):
+    paths = set(re.findall(r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)+\.\w{1,6}|[\w-]+\.\w{1,5})(?::\d+)?", body))
+    paths = {x for x in paths if not re.fullmatch(r"\d+\.\d+", x)}
+    syms = set(re.findall(r"`([A-Za-z_][\w]*)\.([A-Za-z_]\w*)`", body))
+    dirs = set(re.findall(r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)*/)(?=[\s`,)]|$)", body))
+    return paths, syms, dirs
+
+
+def other_tasks(repo, change, task):
+    """места остальных задач того же изменения: их файлы в незакоммиченном дереве — не «чужие»"""
+    text = tasks_path(repo, change).read_text(encoding="utf-8")
+    out = set()
+    for m in re.finditer(r"^\s*- \[[ xX]\]\s+(\d+(?:\.\d+)+)\b(.*(?:\n(?:  |\t).*)*)", text, re.M):
+        if m.group(1) != task:
+            p, s, d = places(m.group(2))
+            out |= p | d
+    return out
+
+
+def task_info(repo, change, task):
+    p = tasks_path(repo, change)
     lines = p.read_text(encoding="utf-8").split("\n")
     text, on = [], False
     for ln in lines:
@@ -106,11 +133,8 @@ def task_info(repo, change, task):
     if not text:
         sys.exit(f"error: задачи {task} нет в tasks.md")
     body = " ".join(text)
-    paths = set(re.findall(r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)+\.\w{1,6}|[\w-]+\.\w{1,5})(?::\d+)?", body))
-    paths = {x for x in paths if not re.fullmatch(r"\d+\.\d+", x)}
-    syms = set(re.findall(r"`([A-Za-z_][\w]*)\.([A-Za-z_]\w*)`", body))
-    dirs = set(re.findall(r"(?<![\w/.-])([\w.-]+(?:/[\w.-]+)*/)(?=[\s`,)]|$)", body))
-    done = re.search(r"готово,?\s+когда:?\s*(.+)$", body, re.I)
+    paths, syms, dirs = places(body)
+    done = re.search(r"готово,?\s+когда:?\s*(.+)$", text[0], re.I)   # только строка задачи, без заметок под ней
     return body, paths, syms, dirs, done.group(1) if done else ""
 
 
@@ -198,7 +222,8 @@ def main():
         body, paths, syms, dirs, done = task_info(repo, a.change, a.task)
         res["done_when"] = done
         allowed = {f"openspec/changes/{a.change}/tasks.md", "system-context/trace.md"}
-        outside = []
+        siblings = other_tasks(repo, a.change, a.task)
+        outside, of_siblings = [], []
         for f in added:
             if f in allowed or f.startswith(SKIP_PREFIX) or TEST_RX.search(f):
                 continue
@@ -207,6 +232,9 @@ def main():
                 txt = (repo / f).read_text(encoding="utf-8", errors="replace") if (repo / f).is_file() else ""
                 hit = any(re.search(rf"\b(class|record|struct|interface)\s+{re.escape(c)}\b", txt) or
                           (re.search(rf"\b{re.escape(c)}\b", txt) and re.search(rf"\b{re.escape(m)}\b", txt)) for c, m in syms)
+            if not hit and any(f == p or f.endswith("/" + p) or Path(f).name == p or f.startswith(p) for p in siblings):
+                of_siblings.append(f)
+                continue
             if not hit:
                 outside.append(f)
         if not paths and not syms and not dirs:
@@ -214,7 +242,7 @@ def main():
         elif outside:
             W.append(f"файлы вне задачи {a.task}: " + ", ".join(outside[:8]) + " — объясни в отчёте (регистрация, общий модуль) или вынеси в отдельную задачу")
         else:
-            O.append(f"изменены только места задачи {a.task}")
+            O.append(f"изменены только места задачи {a.task}" + (f" и других задач изменения ({', '.join(of_siblings[:4])})" if of_siblings else ""))
         if not done:
             W.append(f"у задачи {a.task} нет «готово, когда» — критерий готовности возьми из требования дельты")
     # 2. тесты, линтер, типы

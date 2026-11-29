@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: apply-with-devcheck
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Проект уже подготовлен dev-scan (dev-context/, указания # dev-scan в openspec/config.yaml), в .claude/skills — стоковые скиллы OpenSpec.
+  Агент реализует изменение через openspec-apply-change: читает dev-context (рецепт «вход для шлюза», соглашения), пишет tracking.history
+  с Result ok/fail и параметрами SQL, handle_history с регистрацией в HANDLERS, тесты unittest на оба сценария. После каждой задачи запускает
+  devcheck.py (без подсказки в запросе — по указанию из config.yaml), в отчёте — команды и их результат. Тесты зелёные, devcheck без ✗.
+  Архивацию не запускает сам — предлагает человеку.

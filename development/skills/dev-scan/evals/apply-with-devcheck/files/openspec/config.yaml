@@ -1,0 +1,13 @@
+schema: spec-driven
+
+context: |
+  Отслеживание посылок.
+  Язык спецификаций — русский; ключевые слова SHALL/MUST и шаги WHEN/THEN — по-английски.
+  Как собрать, проверить и по какому образцу писать код — dev-context/GUIDE.md (слой dev-scan).
+operations:
+  apply:
+    guidance:
+      - "Перед задачами открой dev-context/GUIDE.md: команды сборки и тестов (commands.md), как принято писать код (conventions.md), образцы типовых доработок (recipes.md), правила (rules.md)."  # dev-scan
+      - "Новый код — по образцу из dev-context/recipes.md и соглашениям conventions.md; не изобретай второй способ того, что в проекте уже делается."  # dev-scan
+      - "После каждой задачи: python3 .claude/skills/dev-scan/scripts/devcheck.py . --change <id> --task <N.N> — задача готова, только когда отчёт без ✗; в отчёте задачи — команда и её результат, а не «должно работать»."  # dev-scan
+      - "Архивацию (openspec archive) не запускай сам: её делает человек после ревью — в отчёте предложи команду."  # dev-scan

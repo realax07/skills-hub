@@ -865,6 +865,7 @@ GUIDANCE = [
     "Новый код — по образцу из dev-context/recipes.md и соглашениям conventions.md; не изобретай второй способ того, что в проекте уже делается.",
     "После каждой задачи: python3 <dev-scan>/scripts/devcheck.py . --change <id> --task <N.N> — задача готова, только когда отчёт без ✗; "
     "в отчёте задачи — команда и её результат, а не «должно работать».",
+    "Архивацию (openspec archive) не запускай сам: её делает человек после ревью — в отчёте предложи команду.",
 ]
 CFG_START, CFG_END = "# dev-scan:start", "# dev-scan:end"
 
@@ -875,7 +876,8 @@ def cmd_config(a):
     if not cfg.is_file():
         print("· openspec/config.yaml нет — указания попадут только в AGENTS.md (devscan.py link)")
         return 0
-    skill = os.path.relpath(SKILL, L.repo) if str(SKILL).startswith(str(L.repo)) else str(SKILL)
+    # путь — только если скилл лежит в репозитории (его увидят все); иначе абсолютный путь этой машины в общем конфиге не работает
+    skill = os.path.relpath(SKILL, L.repo) if str(SKILL).startswith(str(L.repo) + os.sep) else "<папка скилла dev-scan>"
     items = [g.replace("<dev-scan>", skill) for g in GUIDANCE]
     text = cfg.read_text(encoding="utf-8")
     text = re.sub(r"^\s+- .*# dev-scan\s*$\n?", "", text, flags=re.M)   # прежние указания dev-scan
