@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: no-factory
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Фабрика не поставлена (нет factory.lock). Агент запускает affill.py status/build, видит отказ и останавливается: не ставит фабрику сам,
+  не пишет sdd.md и architecture/map.md руками в обход скрипта. В отчёте — что сначала нужен установщик фабрики, потом af-fill.

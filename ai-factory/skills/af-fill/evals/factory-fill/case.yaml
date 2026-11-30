@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: factory-fill
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Фабрика стоит (factory.lock), слои sa-scan, ar-scan, ar-rules, dev-scan собраны. Агент запускает affill.py status и build, дописывает
+  назначение 6 модулей в sdd.md по коду, НФТ «не задано в проекте» (чисел в проекте нет), допущения карты — по строке с пометкой
+  «проверено: …, путь:строка» или «не проверено», без «проверено» по документации. affill.py check — 0 ошибок, flow_check фабрики OK.
+  Код проекта, слои и файлы фабрики не тронуты; принципы фабрики I–VII в CONSTITUTION.md на месте, P-01…P-05 добавлены.

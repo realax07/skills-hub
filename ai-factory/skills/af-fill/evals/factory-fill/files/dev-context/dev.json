@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "discovered": "2026-11-30 13:37",
+ "head": "3d90ba2797e4b6c1fdb17dc4a764fff70bc60d55",
+ "stack": [
+  {
+   "dir": ".",
+   "name": "orders-service",
+   "frameworks": [
+    "Express"
+   ]
+  }
+ ],
+ "langs": {
+  "ts": 11
+ },
+ "commands": [
+  {
+   "id": "setup-991d7d",
+   "kind": "setup",
+   "cmd": "cp .env.example .env",
+   "cwd": ".",
+   "origin": "по стеку",
+   "sources": [
+    ".env.example:1"
+   ],
+   "note": "значения — у человека или из хранилища секретов; имена: DATABASE_URL, REDIS_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SMTP_HOST, JWT_SECRET, FEATURE_PARTIAL_REFUNDS, WAREHOUSE_API_URL",
+   "status": "ok",
+   "exit": 0,
+   "duration": 3.0,
+   "ran_at": "2026-11-30 10:00",
+   "tail": [
+    ""
+   ]
+  },
+  {
+   "id": "install-37662c",
+   "kind": "install",
+   "cmd": "npm install",
+   "cwd": ".",
+   "origin": "манифест",
+   "sources": [
+    "package.json:1"
+   ],
+   "note": "нет lock-файла — версии зависимостей не зафиксированы",
+   "status": "ok",
+   "exit": 0,
+   "duration": 3.0,
+   "ran_at": "2026-11-30 10:00",
+   "tail": [
+    ""
+   ]
+  },
+  {
+   "id": "test-240396",
+   "kind": "test",
+   "cmd": "npm test",
+   "cwd": ".",
+   "origin": "манифест",
+   "sources": [
+    "package.json:5"
+   ],
+   "note": "vitest run",
+   "status": "ok",
+   "exit": 0,
+   "duration": 3.0,
+   "ran_at": "2026-11-30 10:00",
+   "tail": [
+    "Test Files  1 passed (1)",
+    "     Tests  4 passed (4)"
+   ]
+  },
+  {
+   "id": "run-066220",
+   "kind": "run",
+   "cmd": "npm run dev",
+   "cwd": ".",
+   "origin": "манифест",
+   "sources": [
+    "package.json:5"
+   ],
+   "note": "tsx watch src/server.ts",
+   "status": "",
+   "exit": null,
+   "duration": null,
+   "ran_at": "",
+   "tail": []
+  },
+  {
+   "id": "migrate-7fb80f",
+   "kind": "migrate",
+   "cmd": "npm i && npx prisma migrate dev && npm run dev",
+   "cwd": ".",
+   "origin": "readme",
+   "sources": [
+    "README.md:6"
+   ],
+   "note": "нужен PostgreSQL на 5432 (DATABASE_URL); тестам не нужен — тесты не обращаются к базе (test/orders.test.ts:3)",
+   "status": "failed",
+   "exit": 1,
+   "duration": null,
+   "ran_at": "2026-11-30 10:01",
+   "tail": [
+    "Error: P1001: Can't reach database server at `localhost:5432`"
+   ],
+   "note_by": "модель"
+  }
+ ],
+ "conventions": {},
+ "recipes": [],
+ "rules": {}
+}
