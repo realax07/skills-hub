@@ -279,6 +279,37 @@ dev-apply) его бы дублировал — не делаем. Чего у a
 Решено (2026-11-29): команды проекта запускаются с проверкой (зависимости — в папку проекта, без выкатки и прода); превентивные правила —
 каталог по стеку + соглашения проекта + принципы ar-rules.
 
+### Подготовка проекта под ai-factory (план, 2026-11-30)
+
+Сценарий: готовый проект переводится на ai-factory. Каркас ставит её установщик `factory_init` — его не дублируем. Наша часть — **содержание**
+документов, которые установщик оставляет пустыми или не создаёт и которые ждут роли фабрики.
+
+Что ставит `factory_init` (проверено запуском на копии проекта, 2026-11-30): ворота и скрипты (`scripts/`), CI (`.github/workflows/flow.yml`),
+`factory.lock`, контракты, промпты ролей (`agents/`) и их скиллы, шаблоны; `CONSTITUTION.md` с 7 общими принципами фабрики; скелет
+`docs/glossary.md`; пустые скелеты регресса (`regress-domains.json` с `rules: []`, `smoke-cross/manifest.json`, `regress/baseline.json`);
+заглушки `tests/unit/test_smoke.py` и `test-model/regression/_bootstrap/`; `test-layout.json`; пустые `architecture/`, `docs/ba/`, `decisions/`.
+Не создаёт: `sdd.md`, `requirements.md`, `architecture/map.md`, `docs/project-pitfalls.md`, кейсы `test-model/regression/<domain>/`.
+`flow_check` после установки на готовом проекте: нет `requirements.md` и `sdd.md` у пакета изменения, автотесты без TC-ID (+ ревью — дело ролей).
+
+| Документ фабрики | После установщика | Чем наполняем | Из какого слоя |
+|---|---|---|---|
+| `CONSTITUTION.md` — принципы проекта | 7 общих | ⏳ ar-rules | принципы в проверяемом виде |
+| `docs/glossary.md` | пустые разделы | ⏳ sa-scan | `glossary.md`, `domain.md` |
+| `sdd.md` — стек, компоненты, контракты API, данные, НФТ | нет | ⏳ sa-scan + dev-scan | `contracts.md`, `data.md`, `integrations.md`; стек и команды |
+| `architecture/map.md` | пустая папка | ⏳ sa-scan + ar-scan | интеграции, карточка системы, общие базы |
+| `test-model/regression/<domain>/TC-*.md` — as-is база регресса | заглушка | ⏳ qa-scan | `test-cases/`, ID `TC-<ДОМЕН>-NNN` |
+| `test-model/regress-domains.json` | `rules: []` | ⏳ qa-scan | роутинг кейсов и автотестов по возможностям |
+| `docs/project-pitfalls.md` | нет | ⏳ dev-scan | `pitfalls.md` |
+| `requirements.md` на изменение | нет | ⏳ sa-change (решить) | черновик из proposal; артефакт BA и Заказчика — уместен ли |
+
+Правила:
+- Свой слой остаётся: он нужен скиллам в режиме ассистента. Документ фабрики собирается **из** слоя скриптом, а не ведётся руками отдельно.
+- Скилл пишет в документ фабрики, только если она стоит в проекте (`factory.lock`); заготовку установщика не затирает, а наполняет.
+- Приёмка — `flow_check` фабрики на проекте.
+
+Первый шаг: сверить форматы с промптами ролей фабрики — `architecture/map.md` (architect), `sdd.md` (sa), `regress-domains.json` и кейсы
+регресса (qa_impact_analyst, qa_case_author), `CONSTITUTION.md` (шаблон).
+
 ## Стадия 2. Разработка по собранному контексту
 
 **Цель.** Агенты дорабатывают систему, опираясь на слой контекста из стадии 1, и проверяют результат против него.
