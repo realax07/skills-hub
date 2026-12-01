@@ -20,6 +20,7 @@ from pathlib import Path
 
 FILL = "заполнить"
 AUTO_RX = re.compile(r"<!-- af:auto id=\"(.*?)\" -->\n([\s\S]*?)<!-- af:auto-end -->")
+STALE = "⚠ в слоях больше не найдено"
 MARK_RX = re.compile(r"\b(проверено|не проверено)\b", re.I)
 
 
@@ -98,7 +99,7 @@ def merge_doc(path, head, groups):
         if key in fresh:
             return auto(key, fresh[key])
         stale += 1
-        return auto(key, "- ⚠ в слоях больше не найдено — проверь по коду и удали раздел, если его нет")
+        return auto(key, f"- {STALE} — проверь по коду и удали раздел, если его нет")
     text = AUTO_RX.sub(rep, text)
     added = 0
     for gh, secs in groups:
@@ -227,9 +228,11 @@ def sdd_groups(R):
             if not good and bad:
                 c = bad[0]
                 lines.append(f"- {KIND_TITLE.get(kind, kind)}: ✗ не работает `{c['cmd']}` — {c.get('note') or 'см. dev-context/commands.md'}")
-        lines.append("")
-        lines.append("Как принято писать код и типовые доработки с образцами: `dev-context/conventions.md`, `dev-context/recipes.md`; "
-                     "правила безопасности и чистого кода — `dev-context/rules.md`.")
+        refs = [(f, what) for f, what in (("conventions.md", "как принято писать код"), ("recipes.md", "типовые доработки с образцами"),
+                                          ("rules.md", "правила безопасности и чистого кода")) if (R.dc / f).is_file()]
+        if refs:
+            lines.append("")
+            lines.append("; ".join(f"{what} — `dev-context/{f}`" for f, what in refs).capitalize() + ".")
         stack.append(("Сборка и проверка (проверено dev-scan)", "sdd:commands", "\n".join(lines), ""))
     else:
         stack.append(("Сборка и проверка", "sdd:commands", "- dev-scan не запускался: команды не проверены", ""))
@@ -478,6 +481,9 @@ def cmd_check(R, a):
         n = outside_auto(t).count(FILL)
         if n:
             errs.append(f"{R.rel(p)}: осталось «{FILL}» — {n}")
+        for key, body in AUTO_RX.findall(t):
+            if STALE in body:
+                errs.append(f"{R.rel(p)}: раздел «{key}» больше не найден в слоях — сверь с кодом, нет — удали раздел целиком")
     sdd = R.text(R.sdd)
     for e in http_entries(R):
         _, path = entry_path(e)
