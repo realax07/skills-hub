@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка проекта</title>
+<meta name="description" content="Что нужно на вход скиллам хаба, чтобы подготовить существующий проект к агентской разработке и ai-factory">
+<style>
+:root {
+  --bg: #f7f6f2; --surface: #ffffff; --surface-2: #f0eee8; --text: #1d1c1a; --muted: #6b6760; --line: #e2dfd7;
+  --accent: #2f5bd3; --accent-soft: #e6ecfb;
+  --human: #b4561f; --human-soft: #fbeee4;
+  --model: #6a3fc1; --model-soft: #efe8fb;
+  --script: #1f7a54; --script-soft: #e3f4ec;
+  --warn: #9a6a00; --warn-soft: #fbf1d9;
+  --code-bg: #f3f1ec; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  --radius: 10px; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --surface: #1d1c1b; --surface-2: #262523; --text: #ecebe7; --muted: #a29f97; --line: #34322f;
+    --accent: #8aa8ff; --accent-soft: #1f2840;
+    --human: #f0a070; --human-soft: #35241a; --model: #b79af5; --model-soft: #2a2140;
+    --script: #6fd3a5; --script-soft: #17302a; --warn: #e7c062; --warn-soft: #332a14;
+    --code-bg: #232220; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --surface: #1d1c1b; --surface-2: #262523; --text: #ecebe7; --muted: #a29f97; --line: #34322f;
+  --accent: #8aa8ff; --accent-soft: #1f2840;
+  --human: #f0a070; --human-soft: #35241a; --model: #b79af5; --model-soft: #2a2140;
+  --script: #6fd3a5; --script-soft: #17302a; --warn: #e7c062; --warn-soft: #332a14;
+  --code-bg: #232220; --shadow: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: var(--code-bg); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+header.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+header.top .wrap { display: flex; align-items: center; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.crumbs { color: var(--muted); font-size: 14px; }
+.crumbs a { color: var(--muted); }
+nav.toc { margin-left: auto; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover { color: var(--text); }
+.theme-btn { border: 1px solid var(--line); background: var(--surface-2); color: var(--text); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.hero { padding: 48px 0 28px; }
+.hero .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .02em; }
+.hero h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 14px; letter-spacing: -.01em; }
+.hero p.lead { font-size: 19px; color: var(--muted); max-width: 760px; margin: 0; }
+section { padding: 34px 0; border-top: 1px solid var(--line); }
+section h2 { font-size: 24px; margin: 0 0 6px; }
+section .sub { color: var(--muted); margin: 0 0 22px; max-width: 760px; }
+.grid { display: grid; gap: 14px; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.card h3 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.two { grid-template-columns: 1fr 1fr; }
+.list { margin: 0; padding-left: 20px; }
+.list li { margin: 4px 0; }
+.yes h3 { color: var(--script); } .no h3 { color: var(--human); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.tablebox { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+
+/* поток: три дорожки */
+.legend { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+.chip.human { background: var(--human-soft); color: var(--human); }
+.chip.model { background: var(--model-soft); color: var(--model); }
+.chip.script { background: var(--script-soft); color: var(--script); }
+.chip.file { background: var(--surface-2); color: var(--text); font-family: var(--mono); font-weight: 500; font-size: 12px; text-decoration: none; border-color: var(--line); }
+.chip.file:hover { border-color: var(--accent); }
+.flow { position: relative; }
+.lanes-head, .frow { display: grid; grid-template-columns: 44px repeat(3, 1fr); gap: 12px; }
+.lanes-head { padding: 8px 0; }
+.lanes-head div { font-size: 13px; font-weight: 700; text-align: center; padding: 6px; border-radius: 8px; }
+.lanes-head .h { background: var(--human-soft); color: var(--human); }
+.lanes-head .m { background: var(--model-soft); color: var(--model); }
+.lanes-head .s { background: var(--script-soft); color: var(--script); }
+.frow { position: relative; padding: 6px 0; }
+.frow .num { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-top: 10px; position: relative; z-index: 1; }
+.frow::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.frow:first-of-type::before { top: 24px; } .frow:last-child::before { bottom: calc(100% - 24px); }
+.lane { min-width: 0; }
+.lane.dim { display: flex; align-items: center; justify-content: center; }
+.lane.dim::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.lane.also::after { background: currentColor; opacity: .5; }
+.step { border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+.step.human { border-left: 4px solid var(--human); } .step.model { border-left: 4px solid var(--model); } .step.script { border-left: 4px solid var(--script); }
+.step h4 { margin: 0 0 4px; font-size: 15px; }
+.step p { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.step .cmd { display: block; background: var(--code-bg); border-radius: 6px; padding: 6px 8px; font-size: 12px; margin: 6px 0; overflow-x: auto; white-space: pre; }
+.step .outs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.step .badge-mob { display: none; }
+
+/* дерево результата */
+.tree td.path { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.tree td.path .ind { display: inline-block; }
+.tree tr.dir td.path { color: var(--muted); }
+.tree tr:target, .tree tr.hl { background: var(--accent-soft); }
+.tree .who { font-size: 13px; color: var(--muted); }
+.git { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.git.yes { background: var(--script-soft); color: var(--script); }
+.git.no { background: var(--human-soft); color: var(--human); }
+.git.opt { background: var(--warn-soft); color: var(--warn); }
+
+/* жизненный цикл */
+.pipe { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; }
+.stage { flex: 1 1 200px; display: flex; align-items: stretch; }
+.stage .box { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.stage.cur .box { border: 2px solid var(--accent); background: var(--accent-soft); }
+.stage .box h4 { margin: 0 0 4px; font-size: 15px; }
+.stage .box p { margin: 0; font-size: 14px; color: var(--muted); }
+.stage .box .skill { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; }
+.stage .arrow { width: 28px; display: grid; place-items: center; color: var(--muted); font-size: 20px; }
+.stage:last-child .arrow { display: none; }
+.modes { margin-top: 18px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.modes .card h3 { display: flex; gap: 8px; align-items: center; }
+
+/* примеры */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--text); padding: 6px 12px; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.example { display: none; }
+.example.on { display: block; }
+.example .note { color: var(--muted); margin: 0 0 10px; font-size: 15px; }
+pre.code { background: var(--code-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.5; margin: 0; white-space: pre; max-height: 520px; }
+@media print { .example { display: block; } .tabs { display: none; } }
+
+/* замеры */
+.metric { margin-bottom: 18px; }
+.metric h4 { margin: 0 0 8px; font-size: 15px; }
+.bar { display: grid; grid-template-columns: 180px 1fr 70px; gap: 10px; align-items: center; margin: 5px 0; font-size: 14px; }
+.bar .track { background: var(--surface-2); border-radius: 6px; height: 18px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 6px; }
+.bar .fill.alt { background: var(--muted); }
+.bar .val { font-variant-numeric: tabular-nums; text-align: right; }
+.metric .note { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+
+.rules li { margin: 8px 0; }
+.rules b { display: block; }
+footer { color: var(--muted); font-size: 13px; padding: 30px 0 50px; border-top: 1px solid var(--line); }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  nav.toc { display: none; }
+  .two { grid-template-columns: 1fr; }
+  .lanes-head { display: none; }
+  .frow { grid-template-columns: 36px 1fr; }
+  .frow::before { left: 17px; }
+  .frow .num { width: 28px; height: 28px; font-size: 13px; }
+  .lane.dim { display: none; }
+  .step .badge-mob { display: inline-flex; margin-bottom: 6px; }
+  .stage { flex-basis: 100%; flex-direction: column; }
+  .stage .arrow { width: auto; height: 26px; transform: rotate(90deg); }
+  .bar { grid-template-columns: 110px 1fr 54px; }
+  .tree table, .tree tbody, .tree tr, .tree td { display: block; width: 100%; }
+  .tree tr:first-child { display: none; }
+  .tree tr { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+  .tree td { border: 0; padding: 2px 8px; }
+  .tree td.path { white-space: normal; font-weight: 600; }
+  .tree td:empty { display: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<style>
+.need { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.need.must { background: var(--human-soft); color: var(--human); }
+.need.want { background: var(--warn-soft); color: var(--warn); }
+.need.opt { background: var(--surface-2); color: var(--muted); }
+.chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }
+.chain .node { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; box-shadow: var(--shadow); }
+.chain .node b { display: block; font-size: 15px; }
+.chain .node span { font-size: 13px; color: var(--muted); }
+.chain .node.ext { border-style: dashed; }
+.chain .node.opt { opacity: .85; }
+.chain .to { color: var(--muted); }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.block h3 { margin: 0 0 4px; font-size: 19px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.block h3 .skill { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 600; }
+.block > p.sub { margin: 0 0 14px; }
+.block h4 { margin: 18px 0 8px; font-size: 15px; }
+.req { margin: 0; padding: 0; list-style: none; }
+.req li { padding: 8px 0; border-bottom: 1px dashed var(--line); display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.req li:last-child { border-bottom: 0; }
+.req li > span:first-child { padding-top: 2px; }
+.req li p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.callout { border-left: 4px solid var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 10px 14px; margin: 14px 0 0; font-size: 15px; }
+.callout.ok { border-color: var(--script); background: var(--script-soft); }
+.callout b { color: var(--text); }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 0; }
+.kv div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+.kv div b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
+.yesno td:nth-child(2), .yesno td:nth-child(3) { text-align: center; }
+.mark-y { color: var(--script); font-weight: 700; } .mark-n { color: var(--muted); }
+@media (max-width: 760px) {
+  .tablebox table { min-width: 600px; }
+  .req li { grid-template-columns: 1fr; gap: 4px; }
+  .block { padding: 16px; }
+}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="crumbs"><a href="README.md">skills-hub</a> · подготовка проекта</div>
+  <nav class="toc">
+    <a href="#chain">Цепочка</a><a href="#checklist">Чек-лист</a><a href="#code">Код</a><a href="#arch">Архитектура</a>
+    <a href="#rules">Принципы</a><a href="#dev">Разработка</a><a href="#tests">Тесты</a><a href="#factory">ai-factory</a><a href="#roles">Кому что</a>
+  </nav>
+  <button class="theme-btn" id="theme" type="button">Тема</button>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <div class="kicker">Сценарий · готовый проект → агентская разработка</div>
+  <h1>Что нужно на вход, чтобы агенты работали с проектом не вслепую</h1>
+  <p class="lead">Скиллы хаба собирают контекст существующего проекта: как система ведёт себя, с кем связана, какие правила действуют,
+  как собрать и проверить код. Результатом пользуется ассистент (Claude Code, Codex, OpenCode и другие) или ai-factory.
+  Здесь — что подготовить заранее, в каком виде и что получится на выходе.</p>
+</div>
+
+<section id="chain">
+  <h2>Цепочка</h2>
+  <p class="sub">Скиллы запускаются по порядку: каждый следующий подхватывает результат предыдущих. Обязателен только первый —
+  остальные добавляют знание, без них слой беднее, но работает.</p>
+  <div class="chain">
+    <div class="node"><b>sa-scan</b><span>поведение и карта системы</span></div><span class="to">→</span>
+    <div class="node"><b>ar-scan</b><span>ландшафт систем</span></div><span class="to">→</span>
+    <div class="node"><b>ar-rules</b><span>принципы</span></div><span class="to">→</span>
+    <div class="node"><b>dev-scan</b><span>сборка, соглашения, проверка</span></div><span class="to">→</span>
+    <div class="node ext"><b>factory_init</b><span>установщик ai-factory</span></div><span class="to">→</span>
+    <div class="node"><b>af-fill</b><span>документы фабрики</span></div>
+  </div>
+  <div class="chain" style="margin-top:10px">
+    <div class="node opt"><b>qa-scan</b><span>тест-кейсы из TMS — когда они есть</span></div>
+    <div class="node opt"><b>wd-scan</b><span>дизайн-контекст — для веб-интерфейса</span></div>
+  </div>
+  <p class="callout ok"><b>Без фабрики</b> цепочка заканчивается на dev-scan: ассистент получает контекст через <code>AGENTS.md</code>
+  и <code>openspec/config.yaml</code>. <b>С фабрикой</b> — сначала её установщик ставит каркас, потом af-fill переносит знание
+  в документы, которые читают её роли. Установщик фабрики хаб не дублирует.</p>
+</section>
+
+<section id="checklist">
+  <h2>Чек-лист до старта</h2>
+  <p class="sub">Соберите это заранее — агент спросит одним сообщением то, чего не хватает, но с готовым списком прогон идёт без остановок.</p>
+  <div class="tablebox"><table>
+    <tr><th>Что</th><th>Нужно</th><th>Для какого скилла</th><th>Где взять</th></tr>
+    <tr><td>Репозиторий проекта с git</td><td><span class="need must">обязательно</span></td><td>sa-scan, dev-scan</td><td>клон рабочей ветки</td></tr>
+    <tr><td>Требования: PRD, ТЗ, страницы вики</td><td><span class="need want">желательно</span></td><td>sa-scan</td><td>файлы md, HTML-выгрузка, ссылки</td></tr>
+    <tr><td>Репозитории соседних систем</td><td><span class="need want">желательно</span></td><td>ar-scan</td><td>клоны рядом или монорепозиторий</td></tr>
+    <tr><td>Архитектурные документы и ADR</td><td><span class="need want">желательно</span></td><td>ar-scan, ar-rules</td><td>папка с выгрузкой Confluence, схемами, ADR</td></tr>
+    <tr><td>Разрешение запускать команды проекта</td><td><span class="need must">для dev-scan</span></td><td>dev-scan</td><td>установка в папку проекта, сборка, линтер, тесты</td></tr>
+    <tr><td><code>.env.example</code> или список переменных</td><td><span class="need want">желательно</span></td><td>dev-scan</td><td>значения секретов вводит человек — скилл их не видит</td></tr>
+    <tr><td>Локальная база и брокер (Docker)</td><td><span class="need opt">если тестам нужны</span></td><td>dev-scan</td><td><code>docker compose</code> проекта</td></tr>
+    <tr><td>TMS: доступ по API или выгрузка</td><td><span class="need opt">если есть кейсы</span></td><td>qa-scan</td><td>токен — в переменной окружения, не в чат</td></tr>
+    <tr><td>URL сайта и папка фронтенда</td><td><span class="need opt">для веба</span></td><td>wd-scan</td><td>стенд или <code>localhost</code>; вход — только <code>storageState</code></td></tr>
+    <tr><td>Установленная ai-factory (<code>factory.lock</code>)</td><td><span class="need opt">для фабрики</span></td><td>af-fill</td><td>её установщик <code>factory_init</code></td></tr>
+  </table></div>
+  <p class="callout"><b>Чего скиллы не делают никогда:</b> не трогают прод и чужие API, не читают значения секретов (только имена
+  переменных), не выкатывают и не публикуют, не меняют код проекта — найденные дефекты записывают в грабли и вопросы.</p>
+</section>
+
+<section id="code">
+  <h2>Код и требования</h2>
+  <div class="block">
+    <h3>Поведение системы <span class="skill">sa-scan</span></h3>
+    <p class="sub">Из кода и требований — спека «как есть» по возможностям и карта системы: входы, контракты, данные, интеграции, вопросы.</p>
+    <ul class="req">
+      <li><span><span class="need must">обязательно</span></span><div><b>Репозиторий</b><p>Корень проекта. Монорепозиторий — один <code>openspec/</code> в корне, возможности по сервисам.</p></div></li>
+      <li><span><span class="need want">желательно</span></span><div><b>Человеческая спека</b><p>PRD, ТЗ, вики — файлы или ссылки. Расхождения с кодом становятся вопросами с допущением, а не молчаливым выбором.</p></div></li>
+      <li><span><span class="need opt">по желанию</span></span><div><b>Стенд</b><p>Только чтение — уточнить поведение. Прод скилл не трогает.</p></div></li>
+    </ul>
+    <h4>Какие стеки узнаёт скрипт описи</h4>
+    <div class="kv">
+      <div><b>Node.js</b>Express, NestJS, Fastify, Koa, Next.js</div>
+      <div><b>Python</b>FastAPI, Flask, Django</div>
+      <div><b>.NET</b>ASP.NET Core, minimal API</div>
+      <div><b>Java</b>Spring Boot (входы, @Scheduled, события)</div>
+      <div><b>Go</b>Gin, Echo</div>
+      <div><b>Прочее</b>Rails, Laravel; очереди, расписания, ORM-схемы</div>
+    </div>
+    <p class="callout">Самописный фреймворк — не препятствие: опись найдёт меньше, а модель допишет входы по коду. Чего скрипт не узнал,
+    станет вопросом в <code>system-context/QUESTIONS.md</code>.</p>
+    <h4>Пример требований на входе</h4>
+<pre class="code">docs/prd.md
+## Требования
+3. Неоплаченный заказ отменяется автоматически через 1 час.
+
+→ в коде: каждые 15 минут отменяются NEW старше 30 минут (src/jobs/scheduler.ts:6)
+→ system-context/QUESTIONS.md: Q-003 — допущение «как в коде», поле «Ответ» для человека
+→ openspec/specs/order-cancellation/spec.md: требование с пометкой (допущение: Q-003)</pre>
+  </div>
+</section>
+
+<section id="arch">
+  <h2>Архитектура</h2>
+  <div class="block">
+    <h3>Ландшафт систем <span class="skill">ar-scan</span></h3>
+    <p class="sub">Кто от кого зависит, какие события и контракты ходят между системами, где общие базы — по коду нескольких
+    репозиториев и по документам. Документы сверяются с кодом: расхождение — пункт в <code>RECONCILE.md</code>.</p>
+    <ul class="req">
+      <li><span><span class="need must">обязательно</span></span><div><b>Репозитории или документы</b><p>Пути к репозиториям систем или один монорепозиторий. Можно начать с одних документов, но тогда связи сверить не с чем — расхождения с кодом не найдутся.</p></div></li>
+      <li><span><span class="need want">желательно</span></span><div><b>Архитектурная документация</b><p>Папки с markdown, HTML-выгрузками Confluence, схемами, ADR. Строгого шаблона нет: формат узнаётся по содержимому.</p></div></li>
+      <li><span><span class="need opt">по умолчанию</span></span><div><b>Куда класть слой</b><p><code>architecture/</code>; лучше — отдельный репозиторий, его читают все проекты. В каждый проект кладётся карточка его системы.</p></div></li>
+    </ul>
+
+    <h4>Форматы документов, которые разбирает скрипт</h4>
+    <div data-tabs>
+      <div class="tabs" role="tablist">
+        <button aria-selected="true">mermaid</button><button>PlantUML / C4</button><button>Structurizr</button>
+        <button>AsyncAPI</button><button>Confluence</button><button>ADR</button>
+      </div>
+      <div class="example on">
+        <p class="note">flowchart и sequence в markdown. Каждая стрелка — утверждение о связи, которое скрипт сверит с кодом.</p>
+<pre class="code">```mermaid
+flowchart LR
+  orders[Orders API] --> payments[Payments]
+  orders -- order.paid --> notifications
+  support[Support desk] --> orders
+```</pre>
+      </div>
+      <div class="example">
+        <p class="note">Обычный PlantUML и C4: связи берутся из <code>Rel(...)</code> и стрелок.</p>
+<pre class="code">@startuml
+!include &lt;C4/C4_Container&gt;
+Container(orders, "Orders API", "Node.js")
+Container(payments, "Payments", "Python")
+Rel(orders, payments, "Создаёт платёж", "HTTPS")
+Rel(payments, orders, "payment.succeeded", "Kafka")
+@enduml</pre>
+      </div>
+      <div class="example">
+        <p class="note">Structurizr DSL: системы, контейнеры и связи модели.</p>
+<pre class="code">workspace {
+  model {
+    orders = softwareSystem "Orders"
+    warehouse = softwareSystem "Warehouse sync"
+    warehouse -> orders "Читает оплаченные заказы" "SQL"
+  }
+}</pre>
+      </div>
+      <div class="example">
+        <p class="note">AsyncAPI 2 и 3: каналы, кто публикует и кто подписан.</p>
+<pre class="code">asyncapi: 2.6.0
+info: { title: Payments, version: 1.0.0 }
+channels:
+  payment.succeeded:
+    publish:
+      message: { name: PaymentSucceeded }</pre>
+      </div>
+      <div class="example">
+        <p class="note">HTML-выгрузка пространства Confluence — в текст. Связи, назначение, владельца, SLA из текста записывает модель со ссылкой <code>документ:строка</code>.</p>
+<pre class="code">docs/confluence/Интеграции.html
+&lt;h2&gt;Склад&lt;/h2&gt;
+&lt;p&gt;Сервис warehouse-sync раз в минуту забирает оплаченные заказы
+напрямую из базы orders.&lt;/p&gt;
+
+→ claim: warehouse-sync → orders, kind data, Интеграции.html:14
+→ в коде warehouse-sync:src/jobs/pick_orders.py:18 — подтверждено</pre>
+      </div>
+      <div class="example">
+        <p class="note">ADR узнаётся по папке <code>adr/</code> или по заголовку и строке «Статус». Решения идут в сверку и в ar-rules.</p>
+<pre class="code">docs/adr/004-timeouts.md
+# ADR-004: Таймауты внешних вызовов
+Статус: принято
+## Решение
+Каждый внешний HTTP-вызов должен задавать таймаут не больше 5 секунд.</pre>
+      </div>
+    </div>
+
+    <h4>Что скрипт находит в коде без документов</h4>
+    <div class="tablebox"><table>
+      <tr><th>Связь</th><th>Признак в коде</th><th>Пример</th></tr>
+      <tr><td>Событие</td><td>публикация и подписка с одним именем события или темы</td><td><code>producer.send("order.paid")</code> ↔ <code>@KafkaListener("order.paid")</code></td></tr>
+      <tr><td>HTTP</td><td>префикс входа владельца строкой в коде другой системы</td><td><code>http.post(`/api/orders/${id}/cancel`)</code></td></tr>
+      <tr><td>gRPC</td><td>клиент сервиса в коде другой системы</td><td><code>new PaymentsServiceClient(channel)</code></td></tr>
+      <tr><td>Адрес</td><td>хост или настройка с именем системы</td><td><code>PAYMENTS_URL</code>, <code>http://catalog-api:8080</code></td></tr>
+      <tr><td>Развёртывание</td><td>Aspire <code>WithReference</code>, compose <code>depends_on</code> и адреса в <code>environment</code></td><td><code>WaitFor</code> — порядок запуска, не вызов</td></tr>
+      <tr><td>Общая база</td><td>одна база у двух систем</td><td><code>ConnectionStrings:Orders</code> в двух проектах</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>Принципы</h2>
+  <div class="block">
+    <h3>Правила компании в проверяемом виде <span class="skill">ar-rules</span></h3>
+    <p class="sub">Из ADR и стандартов — принципы с причиной и способом проверки. Скрипт проверяет код и выдаёт нарушения;
+    принципы попадают к dev-агентам, в sa-change и в конституцию ai-factory.</p>
+    <ul class="req">
+      <li><span><span class="need must">обязательно</span></span><div><b>Ландшафт ar-scan</b><p><code>architecture/sources.json</code> и <code>landscape.json</code> — системы, репозитории, общие базы.</p></div></li>
+      <li><span><span class="need want">желательно</span></span><div><b>ADR и стандарты</b><p>Кандидаты в принципы — раздел «Решение» в ADR и фразы с «должен», «обязан», «запрещено», «нельзя», «только», «всегда», «никогда».</p></div></li>
+      <li><span><span class="need opt">если есть</span></span><div><b>Договорённости из чата</b><p>«У нас принято …» — принцип с источником «чат».</p></div></li>
+    </ul>
+    <h4>Из документа — в проверяемый принцип</h4>
+<pre class="code">ADR-004: «Каждый внешний HTTP-вызов должен задавать таймаут не больше 5 секунд.»
+
+P-02. Таймаут внешних вызовов не больше 5 секунд
+  почему: без таймаута зависший сосед держит запросы — отказ расползается по цепочке
+  проверка: скрипт — timeout --max 5
+  нарушения сейчас: src/integrations/stripe.ts:3 — клиент без таймаута</pre>
+    <div class="kv" style="margin-top:12px">
+      <div><b>no-shared-db</b>сервис не читает чужую базу</div>
+      <div><b>timeout --max N</b>у внешних вызовов задан таймаут</div>
+      <div><b>grep must / must-not</b>шаблон обязателен или запрещён</div>
+      <div><b>review --question</b>скриптом не проверить — вопрос на ревью</div>
+    </div>
+  </div>
+</section>
+
+<section id="dev">
+  <h2>Разработка</h2>
+  <div class="block">
+    <h3>Как собрать, проверить и писать код <span class="skill">dev-scan</span></h3>
+    <p class="sub">Команды запускаются и проверяются здесь же; соглашения и рецепты — по образцам из кода; после каждой задачи —
+    <code>devcheck</code>: тесты, линтер, файлы против задачи, правила по добавленным строкам.</p>
+    <ul class="req">
+      <li><span><span class="need must">обязательно</span></span><div><b>Репозиторий с git</b><p>Код, манифесты, CI, Makefile, README. Git — чтобы devcheck видел изменения задачи.</p></div></li>
+      <li><span><span class="need must">обязательно</span></span><div><b>Разрешение запускать</b><p>Установка зависимостей в папку проекта (<code>.venv</code>, <code>node_modules</code>), сборка, линтер, тесты. Выкатка, публикация, <code>kubectl</code>, <code>terraform</code> — никогда.</p></div></li>
+      <li><span><span class="need want">желательно</span></span><div><b>Пример окружения</b><p><code>.env.example</code> — из него собирается <code>.env</code>; значения секретов вводит человек.</p></div></li>
+      <li><span><span class="need opt">если есть</span></span><div><b>Слои sa-scan и ar-rules</b><p>Подхватываются сами: принципы становятся правилами devcheck.</p></div></li>
+    </ul>
+    <h4>Откуда берутся команды — по надёжности</h4>
+    <div class="kv">
+      <div><b>1. CI</b><code>.github/workflows</code>, GitLab CI — запускаются на каждом коммите</div>
+      <div><b>2. Манифест</b><code>package.json</code> scripts, <code>Makefile</code>, <code>pyproject</code></div>
+      <div><b>3. README</b>часто устаревает — проверяется последним</div>
+      <div><b>4. Человек</b><code>add-cmd</code> с источником; без источника не принимается</div>
+    </div>
+    <h4>Пример результата</h4>
+<pre class="code">dev-context/commands.md
+- тесты: `npm test` (папка .) — ✓ работает, 1.3 с
+- миграции: ✗ `npx prisma migrate dev` — нужен PostgreSQL на 5432 (DATABASE_URL)
+
+dev-context/conventions.md
+- Ошибки: `res.status(код).json({ error: "код" })`, 404 без тела — src/routes/orders.ts:15
+
+после задачи: python3 dev-context/tools/devcheck.py . --change add-partial-refund --task 1.3</pre>
+    <p class="callout ok">Копия <code>devcheck</code> лежит в <code>dev-context/tools/</code>: проверку запускает любой агент — роль ai-factory, CI —
+    даже без установленного скилла.</p>
+  </div>
+</section>
+
+<section id="tests">
+  <h2>Тесты и дизайн</h2>
+  <div class="grid two">
+    <div class="block">
+      <h3>Тест-кейсы <span class="skill">qa-scan</span></h3>
+      <p class="sub">Кейсы из TMS переносятся в репозиторий как md — файл на кейс; дальше md первичен.</p>
+      <ul class="req">
+        <li><span><span class="need must">одно из</span></span><div><b>TMS по API</b><p>TestRail, Test IT, Zephyr Scale, TestLink. Токен — переменной окружения: <code>TESTRAIL_USER</code>+<code>TESTRAIL_KEY</code>, <code>TESTIT_TOKEN</code>, <code>ZEPHYR_TOKEN</code>, <code>TESTLINK_DEVKEY</code>.</p></div></li>
+        <li><span><span class="need must">одно из</span></span><div><b>Файл выгрузки</b><p>XML TestRail, TestLink, Zephyr; JSON Test IT; CSV и xlsx любой TMS — колонки находятся по синонимам, остальное — <code>--map</code>.</p></div></li>
+      </ul>
+<pre class="code" style="margin-top:12px">$ python3 scripts/fetch.py columns --file export.csv
+строка заголовков: 1, строк данных: 1
+колонка → поле (пример значения):
+  'ID'              → id            'C1'
+  'Title'           → title         'Отмена неоплаченного заказа'
+  'Section'         → section       'Заказы/Отмена'
+  'Steps'           → steps         'Нажать «Отменить»'
+  'Expected Result' → expected      'Заказ CANCELLED'
+  'Автотест'        → custom        'test_cancel_new'</pre>
+      <p class="note" style="color:var(--muted);font-size:14px;margin:8px 0 0">Колонка без синонима сохраняется своим полем кейса;
+      своя раскладка — <code>--map steps="Шаги теста"</code>.</p>
+    </div>
+    <div class="block">
+      <h3>Дизайн-контекст <span class="skill">wd-scan</span></h3>
+      <p class="sub">Что реально рисует браузер: токены, типографика, компоненты, канон и варианты; при исходниках — где это в коде.</p>
+      <ul class="req">
+        <li><span><span class="need must">обязательно</span></span><div><b>Сайт</b><p>URL (прод, стенд, <code>localhost</code>) или папка сборки <code>dist/</code>.</p></div></li>
+        <li><span><span class="need want">желательно</span></span><div><b>Исходники фронтенда</b><p>Без них всё работает, но без связи «деталь → файл».</p></div></li>
+        <li><span><span class="need want">желательно</span></span><div><b>Позиция проекта</b><p><code>preserve</code> — повторять как есть, <code>normalize</code> — приводить к канону.</p></div></li>
+        <li><span><span class="need opt">если нужно</span></span><div><b>Вход за логином</b><p>Только <code>storageState</code> от человека: пароли скилл не вводит.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="factory">
+  <h2>ai-factory</h2>
+  <div class="block">
+    <h3>Документы фабрики из слоёв <span class="skill">af-fill</span></h3>
+    <p class="sub">Каркас ставит установщик фабрики. af-fill наполняет то, что он оставляет пустым, — из слоёв, уже собранных выше.
+    Пересборка обновляет только свои блоки: правки ролей фабрики сохраняются.</p>
+    <ul class="req">
+      <li><span><span class="need must">обязательно</span></span><div><b>Фабрика в проекте</b><p><code>factory.lock</code> от <code>factory_init</code>. Нет — скилл ничего не пишет и говорит, что сначала нужен установщик.</p></div></li>
+      <li><span><span class="need must">обязательно</span></span><div><b>Слой sa-scan</b><p><code>system-context/</code>: опись, контракты, план возможностей.</p></div></li>
+      <li><span><span class="need want">желательно</span></span><div><b>ar-scan, ar-rules, dev-scan</b><p>Кто зависит от нас, общие базы, принципы, проверенные команды. Нет — разделы беднее.</p></div></li>
+    </ul>
+    <div class="tablebox" style="margin-top:14px"><table>
+      <tr><th>Документ фабрики</th><th>Из каких слоёв</th><th>Кто в фабрике читает</th></tr>
+      <tr><td><code>sdd.md</code></td><td>sa-scan, dev-scan, ar-rules</td><td>dev — на каждую задачу; sa, qa_case_author; ворота контракта 2</td></tr>
+      <tr><td><code>architecture/map.md</code></td><td>sa-scan, ar-scan, ar-rules</td><td>architect — на каждом ревью; sa</td></tr>
+      <tr><td><code>CONSTITUTION.md</code>, раздел проекта</td><td>ar-rules</td><td>заготовка установщика; принципы I–VII фабрики не трогаются</td></tr>
+      <tr><td><code>docs/project-pitfalls.md</code></td><td>dev-scan</td><td>debug дописывает, ПМ читает</td></tr>
+    </table></div>
+    <p class="callout"><b>Пока не наполняется:</b> регресс-база <code>test-model/regression/</code> — номера кейсов qa-scan <code>TC-0001</code>
+    не проходят формат фабрики <code>TC-&lt;ДОМЕН&gt;-NNN</code>; <code>requirements.md</code> — это утверждённый документ BA и Заказчика;
+    <code>regress-domains.json</code> — без карты фабрика гоняет все тесты, это безопасно.</p>
+  </div>
+</section>
+
+<section id="roles">
+  <h2>Кому что даёт — по замерам</h2>
+  <p class="sub">Роли ai-factory с её промптами на GLM-5.3-Flash, по 2 прогона: A — только фабрика, B — слои хаба и af-fill.</p>
+  <div class="tablebox"><table>
+    <tr><th>Роль</th><th>Что изменилось со слоями</th><th>Итог</th></tr>
+    <tr><td>Архитектор</td><td>Нашёл то, чего нет в коде репозитория: общую базу с соседним сервисом, нарушение принципа идемпотентности возвратов,
+      затронутых потребителей. Карту не строит с нуля; ходов 22 и 32 против 42 и 34.</td><td><span class="need must" style="background:var(--script-soft);color:var(--script)">польза есть</span></td></tr>
+    <tr><td>Разработчик</td><td>Две задачи — простая и на несколько файлов: код и тесты одинаково верные. Точный design от sa и маленький код
+      уже дают всё нужное. Со слоями — запускает devcheck после каждой задачи.</td><td><span class="need opt">разницы не видно</span></td></tr>
+    <tr><td>Ассистент без фабрики</td><td>sa-change видит влияние на соседей и принципы; apply берёт команды и соглашения из dev-context.</td><td><span class="need must" style="background:var(--script-soft);color:var(--script)">польза есть</span></td></tr>
+  </table></div>
+  <p class="callout">Замеры — на синтетических фикстурах. Для разработчика польза ожидается на большом коде и крупно написанном design:
+  это следующий замер на живом проекте.</p>
+</section>
+</main>
+
+<footer><div class="wrap">skills-hub · подготовка проекта к агентской разработке. Подробно по каждому скиллу — его <code>guide.html</code>:
+<a href="system-analysis/skills/sa-scan/guide.html">sa-scan</a> ·
+<a href="architecture/skills/ar-scan/guide.html">ar-scan</a> ·
+<a href="architecture/skills/ar-rules/guide.html">ar-rules</a> ·
+<a href="development/skills/dev-scan/guide.html">dev-scan</a> ·
+<a href="testing/skills/qa-scan/guide.html">qa-scan</a> ·
+<a href="web-design/skills/wd-scan/guide.html">wd-scan</a> ·
+<a href="ai-factory/skills/af-fill/guide.html">af-fill</a></div></footer>
+
+<script>
+(function () {
+  // вкладки примеров
+  document.querySelectorAll("[data-tabs]").forEach(function (box) {
+    var btns = box.querySelectorAll(".tabs button"), panes = box.querySelectorAll(".example");
+    btns.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x, j) { x.setAttribute("aria-selected", i === j ? "true" : "false"); });
+        panes.forEach(function (p, j) { p.classList.toggle("on", i === j); });
+      });
+    });
+  });
+  // переключатель темы
+  var btn = document.getElementById("theme");
+  if (btn) {
+    var key = "guide-theme", root = document.documentElement;
+    try { var saved = localStorage.getItem(key); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+    btn.addEventListener("click", function () {
+      var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark"
+                                                 : matchMedia("(prefers-color-scheme: dark)").matches;
+      var next = dark ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem(key, next); } catch (e) {}
+    });
+  }
+  // подсветка файла из шага потока
+  document.querySelectorAll("a.chip.file").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var row = document.getElementById(a.getAttribute("href").slice(1));
+      if (!row) return;
+      document.querySelectorAll(".tree tr.hl").forEach(function (r) { r.classList.remove("hl"); });
+      row.classList.add("hl");
+    });
+  });
+})();
+</script>
+</body>
+</html>
