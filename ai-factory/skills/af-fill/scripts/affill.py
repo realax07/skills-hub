@@ -228,6 +228,9 @@ def sdd_groups(R):
             if not good and bad:
                 c = bad[0]
                 lines.append(f"- {KIND_TITLE.get(kind, kind)}: ✗ не работает `{c['cmd']}` — {c.get('note') or 'см. dev-context/commands.md'}")
+        if (R.dc / "tools" / "devcheck.py").is_file():
+            lines.append("- проверка задачи: `python3 dev-context/tools/devcheck.py . --change <id> --task <N.N>` — тесты и линтер на изменённом, "
+                         "файлы против задачи, правила и принципы по добавленным строкам; ✗ — задача не готова")
         refs = [(f, what) for f, what in (("conventions.md", "как принято писать код"), ("recipes.md", "типовые доработки с образцами"),
                                           ("rules.md", "правила безопасности и чистого кода")) if (R.dc / f).is_file()]
         if refs:

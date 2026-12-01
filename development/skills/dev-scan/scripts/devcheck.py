@@ -274,7 +274,9 @@ def main():
             else:
                 E.append(f"{name}: `{c['cmd']}` — " + ("не уложились во время" if rc is None else f"код {rc}") + f"\n```\n{tail}\n```")
     # 3. правила по добавленным строкам
-    cat = json.loads((SKILL / "assets" / "rules-catalog.json").read_text(encoding="utf-8"))["rules"]
+    # копия в проекте (dev-context/tools/) лежит рядом с каталогом; в скилле — каталог в assets/
+    src = HERE / "rules-catalog.json"
+    cat = json.loads((src if src.is_file() else SKILL / "assets" / "rules-catalog.json").read_text(encoding="utf-8"))["rules"]
     if dev and dev.get("rules", {}).get("catalog"):
         cat = [r for r in cat if r["id"] in dev["rules"]["catalog"]]
     hits = defaultdict(list)

@@ -863,7 +863,7 @@ GUIDANCE = [
     "Перед задачами открой dev-context/GUIDE.md: команды сборки и тестов (commands.md), как принято писать код (conventions.md), "
     "образцы типовых доработок (recipes.md), правила (rules.md).",
     "Новый код — по образцу из dev-context/recipes.md и соглашениям conventions.md; не изобретай второй способ того, что в проекте уже делается.",
-    "После каждой задачи: python3 <dev-scan>/scripts/devcheck.py . --change <id> --task <N.N> — задача готова, только когда отчёт без ✗; "
+    "После каждой задачи: python3 dev-context/tools/devcheck.py . --change <id> --task <N.N> — задача готова, только когда отчёт без ✗; "
     "в отчёте задачи — команда и её результат, а не «должно работать».",
     "Архивацию (openspec archive) не запускай сам: её делает человек после ревью — в отчёте предложи команду.",
 ]
@@ -876,9 +876,8 @@ def cmd_config(a):
     if not cfg.is_file():
         print("· openspec/config.yaml нет — указания попадут только в AGENTS.md (devscan.py link)")
         return 0
-    # путь — только если скилл лежит в репозитории (его увидят все); иначе абсолютный путь этой машины в общем конфиге не работает
-    skill = skill_path(L)
-    items = [g.replace("<dev-scan>", skill) for g in GUIDANCE]
+    vendor_devcheck(L)
+    items = list(GUIDANCE)
     text = cfg.read_text(encoding="utf-8")
     text = re.sub(r"^\s+- .*# dev-scan\s*$\n?", "", text, flags=re.M)   # прежние указания dev-scan
     lines = text.split("\n")
@@ -923,9 +922,25 @@ def cmd_config(a):
 LINK_START, LINK_END = "<!-- dev-scan:start -->", "<!-- dev-scan:end -->"
 
 
-def skill_path(L):
-    """путь к скиллу для общих файлов проекта: относительный, если скилл в репозитории, иначе — словами (абсолютный путь машины не годится)"""
-    return os.path.relpath(SKILL, L.repo) if str(SKILL).startswith(str(L.repo) + os.sep) else "<папка скилла dev-scan>"
+TOOLS = "tools"
+VENDORED = (("scripts/devcheck.py", "devcheck.py"), ("assets/rules-catalog.json", "rules-catalog.json"))
+
+
+def vendor_devcheck(L):
+    """Копия devcheck и каталога в dev-context/tools/: проверку запускает любой агент (роль ai-factory, CI) без установленного скилла.
+    Перезаписывается при каждом config/link — версия всегда как у скилла, которым готовили слой."""
+    d = L.dir / TOOLS
+    d.mkdir(parents=True, exist_ok=True)
+    for src, dst in VENDORED:
+        (d / dst).write_bytes((SKILL / src).read_bytes())
+    (d / "README.md").write_text("# dev-context/tools\n\nКопия `devcheck.py` и каталога правил из скилла dev-scan — проверка задачи без установленного скилла:\n"
+                                 "`python3 dev-context/tools/devcheck.py . --change <id> --task <N.N>`. Не правь: перезаписывается `devscan.py link`.\n",
+                                 encoding="utf-8")
+
+
+def vendored_stale(L):
+    d = L.dir / TOOLS
+    return [dst for src, dst in VENDORED if not (d / dst).is_file() or (d / dst).read_bytes() != (SKILL / src).read_bytes()]
 
 
 def cmd_link(a):
@@ -933,16 +948,17 @@ def cmd_link(a):
     block = (f"{LINK_START}\n## Разработка: как собрать, проверить и писать код\n\n"
              "Перед задачей открой `dev-context/GUIDE.md`: проверенные команды сборки и тестов (`commands.md`), соглашения кода "
              "(`conventions.md`), образцы типовых доработок (`recipes.md`), правила безопасности и чистого кода (`rules.md`), грабли (`pitfalls.md`).\n"
-             f"Задача готова, когда `python3 {skill_path(L)}/scripts/devcheck.py . --change <id> --task <N.N>` не показывает ✗; "
+             "Задача готова, когда `python3 dev-context/tools/devcheck.py . --change <id> --task <N.N>` не показывает ✗; "
              "в отчёте — команда и её результат.\n"
              f"{LINK_END}")
+    vendor_devcheck(L)
     ag = L.repo / "AGENTS.md"
     t = ag.read_text(encoding="utf-8") if ag.is_file() else "# Инструкция для агентов\n"
     t = re.sub(re.escape(LINK_START) + r"[\s\S]*?" + re.escape(LINK_END), lambda m: block, t) if LINK_START in t else t.rstrip() + "\n\n" + block + "\n"
     ag.write_text(t, encoding="utf-8")
     if not (L.repo / "CLAUDE.md").is_file():
         (L.repo / "CLAUDE.md").write_text("@AGENTS.md\n", encoding="utf-8")
-    print("✓ указатель в AGENTS.md")
+    print(f"✓ указатель в AGENTS.md; devcheck — копией в {CTX}/{TOOLS}/ (работает без установленного скилла)")
     return 0
 
 
@@ -984,6 +1000,9 @@ def cmd_check(a):
     ag = L.repo / "AGENTS.md"
     if not ag.is_file() or LINK_START not in ag.read_text(encoding="utf-8"):
         err.append("нет указателя в AGENTS.md — devscan.py link")
+    stale = vendored_stale(L)
+    if stale:
+        err.append(f"{CTX}/{TOOLS}/: нет или устарели {', '.join(stale)} — devscan.py link (копия devcheck для агентов без скилла)")
     head = git(L.repo, "rev-parse", "HEAD")
     if head and L.data.get("head") and head != L.data["head"]:
         n = git(L.repo, "rev-list", "--count", f"{L.data['head']}..HEAD")
